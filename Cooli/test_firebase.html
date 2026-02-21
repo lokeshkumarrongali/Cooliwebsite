@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Firebase Config Test</title>
+</head>
+<body style="font-family: sans-serif; padding: 20px;">
+    <h2>Firebase Configuration Test</h2>
+    <div id="status">Initializing test...</div>
+    <div id="error" style="color: red; margin-top: 10px;"></div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDhyed9wkzxsqMkzVTsFj7j1lHY_nEnNioc",
+            authDomain: "cooli-7a578.firebaseapp.com",
+            projectId: "cooli-7a578",
+            storageBucket: "cooli-7a578.firebasestorage.app",
+            messagingSenderId: "748017257105",
+            appId: "1:748017257105:web:64dac1007939c048518d30"
+        };
+
+        const statusDiv = document.getElementById('status');
+        const errorDiv = document.getElementById('error');
+
+        try {
+            statusDiv.innerText = "Attempting to initialize Firebase...";
+            const app = initializeApp(firebaseConfig);
+            const auth = getAuth(app);
+            
+            statusDiv.innerText = "Firebase initialized. Testing auth call...";
+            
+            // Try an anonymous login just to see if the key is accepted
+            signInAnonymously(auth)
+                .then(() => {
+                    statusDiv.innerHTML = "<b style='color: green;'>SUCCESS!</b> The API Key is working perfectly in the browser.";
+                })
+                .catch((error) => {
+                    statusDiv.innerHTML = "<b style='color: red;'>FAILED.</b> Firebase rejected the key.";
+                    errorDiv.innerText = "Error: " + error.message + " (" + error.code + ")";
+                    
+                    if (error.code === 'auth/api-key-not-valid') {
+                        errorDiv.innerHTML += "<br><br><b>What to do:</b> This means Google is still blocking this specific key. Please try creating a <b>New API Key</b> in Google Cloud Console.";
+                    }
+                });
+        } catch (e) {
+            statusDiv.innerText = "Crash during initialization.";
+            errorDiv.innerText = e.message;
+        }
+    </script>
+</body>
+</html>
